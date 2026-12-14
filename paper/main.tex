@@ -1,0 +1,309 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{cvpr}
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+\newcommand{\stage}[2]{%
+  \fcolorbox{cvprblue!45}{cvprblue!6}{%
+    \parbox[c][0.50in][c]{0.133\textwidth}{\centering
+    \textbf{#1}\\[-1pt]\footnotesize #2}}}
+\graphicspath{{../output/simulation/evaluation/}{../output/study/}}
+
+\title{What Does Repeat Consistency Preserve?\\ A Study of Single-Presentation Visual Decoding}
+\author{Junwei Liu\\
+Beijing University of Posts and Telecommunications\\
+\href{mailto:2026111218@bupt.cn}{\texttt{2026111218@bupt.cn}}}
+\hypersetup{pdfauthor={Junwei Liu},pdftitle={What Does Repeat Consistency Preserve? A Study of Single-Presentation Visual Decoding}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Repeated stimulus presentations let a decoder learn which response variation to suppress. We ask when repeat consistency preserves stimulus identity. In linear decoding, a squared repeat penalty acts through the second moment of response differences. Across five simulations with natural photographs, matched repeat differences approximate the known nuisance covariance substantially better than shuffled pairs, yet the resulting decoder trails trace-matched isotropic regularization under the strongest test disturbance. In a shape diffusion simulation, consistency raises within-stimulus cosine while narrowing the within-minus-across gap from $0.253$ to $0.208$. We then decode image features from recorded visual-cortex fMRI in three participants. In a 50-image gallery, matched-repeat regularization changes single-block top-1 retrieval by $-0.06$ percentage points relative to ridge (95\% stimulus-bootstrap interval $[-0.28,+0.17]$). Together the experiments distinguish noise estimation, representation agreement, and stimulus identification.
+\end{abstract}
+
+\begin{figure*}[t]
+\centering
+\stage{Single response}{voxel features}
+\hfill$\rightarrow$\hfill
+\stage{Voxel encoder}{condition $\mathbf{h}$}
+\hfill$\rightarrow$\hfill
+\stage{Diffusion prior}{sample image code}
+\hfill$\rightarrow$\hfill
+\stage{Fixed decoder}{image code to pixels}
+\hfill$\rightarrow$\hfill
+\stage{RGB output}{one image per trial}
+\caption{Single-trial reconstruction. During training, two responses to the same stimulus are encoded separately. The consistency penalty acts on the conditions fed to the prior. The simulated experiment uses shape parameters and a fixed renderer. The proposed NSD evaluation uses projected CLIP embeddings and a frozen image generator. Inference uses one response and no target image.}
+\label{fig:pipeline}
+\end{figure*}
+
+\section{Introduction}
+Natural-image reconstruction from functional magnetic resonance imaging (fMRI) is underdetermined. A response vector reflects stimulus content together with measurement variation and changes in the observer's state. Repeated presentations provide several measurements of the same visual target. Averaging them at test time can help stabilize the input, but that option is unavailable when there is only one measured response.
+
+MindEye maps subject-specific fMRI responses into an image representation and uses a diffusion prior and a pretrained generator to reconstruct viewed images~\citep{scotti2023mindeye}. This decomposition lets us ask a narrower question about the signal passed to the prior. Does explicitly aligning the conditions from repeated presentations improve reconstruction from a single held-out response? Two measurements of the same image give a direct training pair without additional image labels. Their encoding similarity is a prior on the representation, since the measured responses can differ with time and task state.
+
+The same-response objective admits two distinct outcomes. The encoder may learn to reject trial noise while retaining stimulus information. It may also map many responses to a common direction, raising repeat agreement while reducing the information available for reconstruction. Measuring repeat agreement alone cannot tell these possibilities apart. A paired image score measures the outcome we care about. Within-stimulus and across-stimulus condition similarities reveal how the regularizer changed the representation.
+
+We separate the mechanism from the decoding outcome. Two simulations use controlled visual stimuli and known response models to test whether repeat consistency tracks trial nuisance, improves reconstruction, or reduces separation between stimulus representations. A second set of controls matches the strength of linear penalties and replaces the pairing with shuffled images or the known simulator covariance. Finally, we test the same linear penalty on recorded visual fMRI from three participants, using a distinct feature-retrieval endpoint. This design distinguishes nuisance estimation in a controlled system from empirical transfer of the decoding effect.
+
+The accompanying materials provide reproduction scripts, experiment outputs, and the source of this manuscript.
+Repository \url{https://github.com/Vermouthsaaa/repeat-consistency-fmri-decoding}.
+
+\section{Related Work}
+\paragraph{Visual decoding with generative priors.}
+Early work combined multiscale decoders to recover spatial structure from visual cortex~\citep{miyawaki2008visual}. Modern methods use a pretrained image generator to turn predicted features into naturalistic images. Takagi and Nishimoto regress from voxel responses to conditioning features for latent diffusion~\citep{takagi2023high}. Brain-Diffuser uses a latent decoder for coarse structure and a diffusion stage conditioned on multimodal features~\citep{ozcelik2023natural}. Such pipelines separate fMRI-to-feature prediction from image synthesis, making it possible to change the training objective on the fMRI side and keep the generator fixed.
+
+\paragraph{Diffusion priors in CLIP space.}
+CLIP learns image representations from image--text supervision~\citep{radford2021clip}. MindEye learns a diffusion prior for reconstruction in a CLIP feature space~\citep{scotti2023mindeye}, and MindEye2 studies transfer of fMRI-to-image models across subjects with a limited amount of target-subject training data~\citep{scotti2024mindeye2}. Our NSD implementation uses the projected image embedding of Kandinsky 2.2, which provides a matching image-conditional generator~\citep{razzhigaev2023kandinsky,kandinsky22}. This interface supports a compact prior trained from fMRI. MindEye already evaluates first-trial reconstructions in its supplementary analysis~\citep{scotti2023mindeye}. Our question concerns the effect of an explicit training-time repeat-consistency penalty under that single-trial setting.
+
+\paragraph{Metric interpretation.}
+MindEye2 separates pixel and feature reconstruction metrics from retrieval accuracy, and its refined and low-level outputs trade off across metrics~\citep{scotti2024mindeye2}. Our simulation has exact geometric targets and a known renderer, which lets us measure foreground overlap and parameter error directly. Those measurements test geometry in the synthetic task. The NSD path uses a projected CLIP cosine for paired image comparisons. This quantity is distinct from the two-way identification accuracy reported by MindEye2.
+
+\paragraph{Repeated natural stimuli.}
+The Natural Scenes Dataset (NSD) contains high-resolution 7T fMRI responses collected during a continuous recognition task, with repeated presentations of natural images~\citep{allen2022massive,nsdmanual}. Repeats make within-stimulus supervision possible. Recognition, attention, and scanner conditions can also vary across trials. We treat repeat consistency as a regularizer whose effect is measured by held-out reconstruction, without attributing the observed repeat variation to a specific source.
+
+\paragraph{Noise covariance and regularization.}
+Noise injection under a squared-error objective is linked to generalized Tikhonov regularization~\citep{bishop1995noise}. Generative modeling of signal and noise (GSN) uses repeated responses to estimate signal and noise covariance separately~\citep{kay2025disentangling}. We use this distinction to test whether the covariance estimated by a repeat penalty predicts a downstream decoding benefit. The covariance identity below is a consequence of squared loss and the additive response model.
+
+\section{Method}
+
+\subsection{Voxel and image representations}
+Let $\mathbf{x}_{i,j}\in\mathbb{R}^{V}$ be the voxel vector for the $j$th presentation of stimulus $i$. We estimate each voxel's mean and standard deviation over all selected training-image trials. A voxel scale below $10^{-6}$ is set to one. The encoder $f_\theta$ is a two-layer MLP with layer normalization and hidden width $H$. Its condition is
+\begin{equation}
+ \mathbf{h}_{i,j} = \sqrt{H}\,
+ \frac{f_\theta(\widetilde{\mathbf{x}}_{i,j})}
+ {\max(\|f_\theta(\widetilde{\mathbf{x}}_{i,j})\|_2,10^{-6})},
+ \label{eq:condition}
+\end{equation}
+where $\widetilde{\mathbf{x}}$ denotes standardized voxels. The normalized direction is the signal supplied to the prior.
+
+The training target is an image code. In the simulation it contains the eight known shape parameters. For NSD it is the projected CLIP embedding produced by Kandinsky 2.2's frozen vision encoder. We apply componentwise centering and scaling using training codes, with a standard-deviation floor of $10^{-4}$. Let $\mathbf{z}_i$ denote the standardized code. We undo this transform before decoding sampled codes into images.
+
+The linear control predicts the raw image code from standardized responses. Given all nominal training trials $X$ and corresponding image parameters $P$, it solves a ridge objective with an unpenalized intercept:
+\begin{equation}
+    \min_{W,b}\; \|XW+\mathbf{1}b^\top-P\|_F^2+\alpha\|W\|_F^2.
+\end{equation}
+The control shares the train split, voxel scaling, valid parameter ranges, and renderer with the diffusion models. We choose $\alpha$ by parameter MAE on the first nominal validation trial per stimulus. With a linear signal model and Gaussian nuisance, a strong linear result is plausible. This comparison tests whether the extra model complexity is useful in this simulation.
+
+\subsection{Linear consistency as covariance regularization}
+For standardized responses $\mathbf{x}_{i,a}$ and $\mathbf{x}_{i,b}$, write an output difference as $W^\top(\mathbf{x}_{i,a}-\mathbf{x}_{i,b})$. The average squared output difference is
+\begin{equation}
+   \frac{1}{M}\sum_{(i,a,b)}\|W^\top\mathbf{d}_{i,ab}\|_2^2
+   = \operatorname{tr}(W^\top C W),\quad C=\frac{D^\top D}{M},
+   \label{eq:covariance-penalty}
+\end{equation}
+where $D$ stacks the $M$ response differences as rows. For $\mathbf{x}_{i,a}=\mathbf{s}_i+\boldsymbol{\epsilon}_{i,a}$ with independent zero-mean trial noise of covariance $\Sigma_n$, a true repeat difference has expected outer product $2\Sigma_n$. Independent differences across different stimuli also contain $2\Sigma_s$, the stimulus-signal covariance. If repeat noise is correlated with cross-covariance $\Gamma$, the matched expectation instead becomes $2\Sigma_n-\Gamma-\Gamma^\top$. This motivates the matched and shuffled controls. The equality holds for the linear output penalty. The nonlinear diffusion-condition cosine is evaluated separately.
+
+For the controlled ablation, each penalty is normalized to trace $V$ before applying the common weight $0.1$. This makes total penalty weight comparable across covariance shapes. The isotropic control uses the identity, the matched control uses same-image differences, the shuffled control uses differences to a fixed cyclic permutation of a random image ordering, and the simulation oracle uses the forward model's true training-noise covariance. All retain the validation-selected ridge term. A covariance estimator can be close to the true noise shape without yielding the best decoder for a fixed penalty weight or shifted test distribution.
+
+\subsection{Conditional diffusion prior}
+For time step $t$ and Gaussian noise $\boldsymbol{\epsilon}$, the prior learns to remove noise from the embedding~\citep{ho2020denoising}. The MLP denoiser $d_\phi$ sees the noised embedding, a sinusoidal representation of $t$, and the voxel condition:
+\begin{equation}
+ \mathbf{z}_{i,t} =
+ \sqrt{\bar{\alpha}_t}\mathbf{z}_i +
+ \sqrt{1-\bar{\alpha}_t}\boldsymbol{\epsilon},
+ \qquad
+ \widehat{\boldsymbol{\epsilon}}_{i,j} =
+ d_\phi(\mathbf{z}_{i,t},t,\mathbf{h}_{i,j}).
+ \label{eq:diffusion}
+\end{equation}
+We use 1,000 training time steps with a cosine schedule. The denoiser has two hidden layers of width $H$. For each training stimulus we sample two distinct presentations and use the same $t$ and Gaussian draw for both, including in the baseline.
+
+\subsection{Repeat consistency}
+Given two distinct observations $a,b$ of the same training stimulus, the per-stimulus objective is
+\begin{align}
+ \mathcal{L}_{\mathrm{prior}} &=
+ \tfrac{1}{2}\sum_{j\in\{a,b\}}
+ \|\widehat{\boldsymbol{\epsilon}}_{i,j}
+   -\boldsymbol{\epsilon}\|_2^2 / D,\\
+ \mathcal{L} &=
+ \mathcal{L}_{\mathrm{prior}}
+ +\lambda\bigl[1-\cos(\mathbf{h}_{i,a},\mathbf{h}_{i,b})\bigr],
+ \label{eq:objective}
+\end{align}
+where $D$ is the embedding dimension. The main comparison is $\lambda=0$ versus $0.1$. The stronger penalty $\lambda=0.5$ tests sensitivity to the regularization weight. Using both repeats in the baseline controls for training exposure. A single image's two responses share a denoising target, so the added term directly changes the geometry of the conditioning representation. If it suppresses stimulus-discriminative variation, reconstruction quality can decline.
+
+\subsection{Single-trial synthesis}
+At test time we compute $\mathbf{h}$ from one response. We sample a standardized image code from Gaussian noise using 50 deterministic DDIM steps with $\eta=0$~\citep{song2021ddim}. After undoing standardization, the simulation clips the sampled parameters to their valid range and renders a $64\times64$ image. In the NSD pathway the frozen Kandinsky 2.2 decoder uses 50 denoising steps and guidance scale 4. Its unconditional embedding comes from the matched vision encoder applied to a zero-valued normalized input. Each method uses the same sampling seeds for a given stimulus ID. Neither inference pathway reads the target pixels, text captions, or a candidate gallery.
+
+\section{Experimental Design}
+
+\paragraph{Data and split.}
+We generated 1,280 stimuli with one softly shaded ellipse each. Eight parameters sampled independently from $\mathcal{U}[-1,1]$ control the center coordinates, rotation, two axis lengths, and RGB tint. For each stimulus we generated three 96-dimensional responses using $\mathbf{x}_{i,j}=A\mathbf{p}_{i}+B\mathbf{u}_{i,j}+\mathbf{e}_{i,j}$. Here $\mathbf{p}_{i}$ is the eight-dimensional shape code, $\mathbf{u}_{i,j}$ is 12-dimensional Gaussian nuisance with standard deviation $0.38$, and $\mathbf{e}_{i,j}$ is independent Gaussian voxel noise with standard deviation $0.20$. Matrices $A$ and $B$ are sampled once for the experiment, with independent zero-mean Gaussian entries of variance $1/8$ and $1/12$. The stimuli are separated into 960 training, 160 validation, and 160 held-out images. The test split uses only the first response for each stimulus.
+
+\paragraph{Matched comparison.}
+Within an optimization seed, diffusion arms share initialization, training order, repeat sampling, and denoising draws. We use $H=128$, AdamW for 80 epochs, batch size 64, and learning rate $10^{-3}$. Each arm selects its checkpoint by validation noise MSE using the first two responses and fixed corruptions. The primary first-run comparison uses the same noise seed per stimulus across arms. Its mismatched control takes the first response from the next ordered test ID and wraps at the end. The original ID still determines the draw and the evaluation target.
+
+\paragraph{Test disturbance and repeat averaging.}
+The extension holds the data and split fixed and trains each diffusion weight with three seeds. Training and validation always use nominal noise. At test time we vary the disturbance in the simulator directly:
+\begin{equation}
+  \mathbf{x}_{i,1}^{(s)}=A\mathbf{p}_i+s(B\mathbf{u}_{i,1}+\mathbf{e}_{i,1}),
+  \qquad s\in\{0.5,1,2\}.
+\end{equation}
+The response components come from the same draws at each multiplier. A model receives the resulting response vector as input. The signal and disturbances remain hidden from the decoder. At nominal noise we also decode the mean of three responses for ridge and the two primary diffusion weights. This estimates how much the same trained decoder gains when given additional observations. It is a multi-trial diagnostic.
+
+\paragraph{Endpoints.}
+PSNR is the primary metric. We also report structural similarity (SSIM)~\citep{wang2004ssim}, foreground intersection over union (IoU), and shape-parameter mean absolute error (MAE). We compute PSNR on RGB images resized to $224\times224$ and SSIM on their grayscale versions using valid $11\times11$ Gaussian windows ($\sigma=1.5$). Foreground IoU uses the native $64\times64$ images. A pixel belongs to the foreground if any 8-bit color channel differs from the fixed background by at least 32. Parameter MAE averages absolute errors across the eight clipped shape parameters. Paired differences use 2,000 stimulus-level bootstrap resamples. The grid displays the six smallest held-out IDs.
+
+\paragraph{Uncertainty and representation diagnostics.}
+Single-run intervals resample held-out IDs, keeping each target's two predictions together. In the extension we first average each stimulus's score over the three diffusion training seeds, then resample stimulus-level differences. We report across-seed PSNR standard deviations separately in the result archive. These intervals condition on the realized dataset and models. For the condition diagnostic we compute cosine similarity between the first and second responses of each test stimulus (within), and between the first response and the second response of the next ordered stimulus (across). We average each quantity and report their difference.
+
+\section{Natural Photographs with Simulated Responses}
+\paragraph{Data and reconstruction.}
+We use the 160-pixel Imagenette v2 release, a ten-class subset of ImageNet~\citep{howard2019imagenette}. We sample 90 training and 10 validation photographs per class without overlap from the official training partition, and 30 test photographs per class from the official validation partition. Images are center-cropped to $128\times128$. The simulator box-downsamples each image to a $20\times20$ RGB grid, projects the centered pixel code onto 768 simulated voxels, and adds low-rank and independent Gaussian disturbance. Three draws share the signal for each image. Both fitted decoders use all three training responses and one test response. The reconstructions are generated by predicting the pixel grid, clipping it to the valid RGB range, and upsampling bicubically.
+
+\paragraph{Matched decoders.}
+The two decoders share the training split, voxel standardization, intercept, and ridge coefficient selected by first-trial validation MSE. For the second decoder, we also penalize the squared RGB-grid difference produced by every same-image pair of training responses. The added term has weight $0.1$ and is quadratic in the regression weights. Both fits use the same closed-form solver. The mismatch control reuses the matched ridge fit and feeds the first response of the next ordered test stimulus, wrapping around at the end. Because test IDs are grouped by class, 290 of the 300 mismatches stay within class. This photographic experiment tests consistency on linear output codes. The diffusion ablation below tests consistency on normalized conditions.
+
+\paragraph{Evaluation.}
+PixCorr is Pearson correlation between flattened RGB pixels of a reconstruction and its target at $128\times128$. We also report SSIM. For CLIP, we use a frozen quantized OpenAI ViT-B/32 image encoder~\citep{radford2021clip}. CLIP cosine compares each reconstruction to its own target. CLIP two-way fixes the target and compares its feature Pearson correlation with the corresponding reconstruction against every other reconstruction. Each tie contributes half a point. Image retrieval queries the 300 held-out target photos with the reconstruction's CLIP embedding and ranks them by cosine similarity. R@1 and R@5 count whether the correct image falls within the first one or five ranks. Ranking ties place the correct match last among tied candidates. Chance is $50\%$ for two-way identification and $1/300$ for R@1. The retrieval gallery is used after image reconstruction. MindEye2 uses a different CLIP backbone and a direct response-to-feature retrieval query~\citep{scotti2024mindeye2}.
+
+\begin{table*}[t]
+\centering
+\caption{Natural-photo reconstruction from simulated single-trial responses. All conditions use the same 300 held-out Imagenette photographs. R@1 and R@5 use a 300-image gallery. Higher is better for every column.}
+\label{tab:natural}
+\input{../output/natural/results.tex}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../output/natural/reconstructions.png}
+\caption{Held-out Imagenette photographs and corresponding reconstructions of simulated responses. Each column is the first sampled test image from one of the first six class IDs in sorted order. The baseline and repeat-consistency rows use a matched single response. The last row uses a different stimulus's response.}
+\label{fig:natural}
+\end{figure*}
+
+\paragraph{Photographic results.}
+Matched ridge recovers broad color and spatial layout (\cref{fig:natural}) and yields a PixCorr of $0.861$ (\cref{tab:natural}). The within-class-heavy mismatch control reduces PixCorr to $0.057$ while CLIP two-way identification stays at $61.6\%$. With matched responses, CLIP two-way reaches $75.4\%$, yet exact retrieval reaches only $2.3\%$ at rank one and $6.0\%$ by rank five. Pairwise discrimination is less demanding than selecting the correct photograph from the full gallery. The repeat penalty changes PixCorr by approximately $-0.0005$, a small difference at this resolution. The 95\% paired intervals for the CLIP two-way and retrieval differences include zero. The reconstruction bottleneck preserves layout more reliably than object detail.
+
+\subsection{Does estimating the nuisance explain robustness?}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../output/covariance/noise.pdf}
+\caption{PixCorr under simulated test disturbance. Each point averages the same 300 held-out photographs across five independent forward and noise draws. Each fitted decoder uses nominal training disturbance. Known noise is a simulation oracle for the covariance shape.}
+\label{fig:cov-noise}
+\end{figure}
+We hold the photographic split fixed, repeat the forward model with five seeds, and multiply the held-out nuisance and independent noise by $0.5,1,2,4$ using the same disturbance directions. In standardized voxel space, the mean trace-aligned relative Frobenius error is $0.170$ for matched differences, $0.966$ for the identity, and $1.868$ for shuffled differences. Matching therefore recovers the simulated nuisance shape more accurately. The reconstruction ranking still depends on disturbance strength (\cref{fig:cov-noise}). At nominal noise, ridge scores $0.861$ PixCorr and matched repeats score $0.859$. At fourfold disturbance, matched repeats improve over ridge ($0.739$ versus $0.728$), yet isotropic regularization scores $0.767$ and the known-noise penalty scores $0.752$. Estimation accuracy alone does not select the best fixed penalty.
+
+\section{Controlled Shape Results}
+
+\begin{table}[t]
+\centering
+\caption{Mean reconstruction scores on 160 held-out simulated stimuli. PSNR is in dB. IoU measures foreground overlap and MAE measures shape-parameter error.}
+\label{tab:results}
+\setlength{\tabcolsep}{3pt}
+\input{../output/simulation/evaluation/results.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{validation.pdf}
+\caption{Validation noise MSE on 160 simulated validation stimuli for both training arms. Both checkpoints come from epoch 79, the minimum in each trace.}
+\label{fig:validation}
+\end{figure}
+
+\subsection{Matched and mismatched responses}
+The repeat-consistency arm changes mean PSNR by $-0.116$ dB relative to the matched baseline, with a 95\% bootstrap interval of $[-0.300,0.051]$ dB. The paired differences in SSIM, IoU, and MAE also have intervals spanning zero (\cref{tab:results}). The two validation curves follow similar trajectories (\cref{fig:validation}). With mismatched responses, mean SSIM remains $0.9015$ while foreground IoU drops from $0.5664$ to $0.0967$. The shared background contributes to whole-image scores even when the foreground position and orientation are wrong (\cref{fig:examples}).
+
+\subsection{Ridge control and weight ablation}
+\begin{table}[t]
+\centering
+\caption{Nominal single-trial reconstruction on 160 simulated stimuli. Diffusion means average three training seeds, and the number denotes the penalty weight. Ridge is deterministic. PSNR is in dB.}
+\label{tab:nominal}
+\setlength{\tabcolsep}{3pt}
+\input{../output/study/nominal.tex}
+\end{table}
+Ridge scores $29.661$ dB compared with $24.595$ dB for unregularized diffusion at nominal test noise (\cref{tab:nominal}). The paired difference is $+5.066$ dB ($[+4.372,+5.795]$). This ranking is expected to depend on the simulator: the known code is low-dimensional, the observation model is linear, and the regression point estimate is well matched to distortion-based scores. A sampled diffusion output may introduce variation even when multiple codes are plausible. The comparison shows that the generative prior needs to justify its complexity in this regime.
+
+At nominal noise, the weights $0.1$ and $0.5$ reduce mean PSNR by $0.347$ and $0.355$ dB compared with $\lambda=0$. Both stimulus-bootstrap intervals are below zero for these fitted models. This extension averages three optimization runs over the same simulated data and uses a common batched DDIM sampling schedule. The anchor uses a separate per-image sampling schedule. The two experiments therefore give complementary estimates on the same held-out stimuli. Treating their scores as independent would overstate the evidence.
+
+\begin{table}[t]
+\centering
+\caption{Mean cosine between pairs of nominal test conditions. Within uses two responses to the same stimulus. Across uses different stimuli. Means cover 160 stimulus pairs and three training seeds.}
+\label{tab:alignment}
+\input{../output/study/alignment.tex}
+\end{table}
+\paragraph{Condition similarity.}
+The stronger weight raises mean within-stimulus cosine from $0.973$ to $0.994$. Across-stimulus cosine also rises, from $0.720$ to $0.811$, so the gap decreases by $0.070$ (\cref{tab:alignment}). This pattern is consistent with a less discriminative conditioning space under the tested penalty. Cosine summaries do not establish which latent directions the denoiser uses, so this is a diagnostic association.
+
+\subsection{Noise robustness and repeat averaging}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{noise_sweep.pdf}
+\caption{Single-trial reconstruction under three magnitudes of held-out response disturbance. Each point averages 160 simulated stimuli and, for diffusion, three optimization seeds. All models train at the nominal setting. Left: pixel fidelity. Right: foreground overlap.}
+\label{fig:noise}
+\end{figure*}
+Ridge leads in PSNR and IoU at each disturbance level (\cref{fig:noise}). Its PSNR advantage over unregularized diffusion narrows from $9.536$ dB at half the nominal disturbance to $2.769$ dB at twice the disturbance. The tested regularizers do not give a clear PSNR gain at twice the disturbance. For $\lambda=0.5$, the paired difference is $+0.110$ dB, with a stimulus interval of $[-0.111,+0.347]$.
+
+\begin{table}[t]
+\centering
+\caption{Nominal PSNR for one response versus the mean of three responses to the same stimulus. Each mean uses 160 stimuli and, for diffusion, three training seeds. Each paired comparison uses the same fitted decoder.}
+\label{tab:averaging}
+\input{../output/study/trial_average.tex}
+\end{table}
+Input averaging improves the two primary diffusion decoders by $0.519$ and $0.594$ dB and ridge by $3.416$ dB (\cref{tab:averaging}). Under independent trial noise, the disturbance covariance of a three-trial mean is one third of the single-trial covariance. The diagnostic gives the decoder more information at inference. It does not imply that a training penalty can recover that information from one response.
+
+\subsection{Failure analysis}
+In the lowest-IoU group, the largest visible errors are translations and orientation changes (\cref{fig:failures}). At the median rank, the diffusion variants usually preserve coarse appearance but can still change axis length or position. Ridge often places the shape closer to the target in both groups. The panel deliberately illustrates difficult and typical examples for one baseline seed. The held-out means in \cref{tab:nominal} quantify the overall comparison.
+
+\section{Recorded Visual fMRI}
+\paragraph{Data and split.}
+We use the original preprocessed visual-cortex responses and VGG19 pool5 features released with Shen et al.~\citep{shen2019deep}. Each of three participants has an official training pool of 1,200 natural images with five block responses per stimulus and an official test pool of 50 different images with 24 blocks per image. We hold out 200 training-pool identities for validation and use the remaining 1,000 for fitting. For a participant we select the 512 visual-cortex voxels with the highest ratio of training-only signal variance to repeat-noise variance, using the variance of repeat means corrected for residual noise. The same voxel mask is applied to all four decoders. Image identity is determined by matching the archived response stimulus IDs to the official feature filenames.
+
+\paragraph{Feature retrieval.}
+Each test query contains a single released block response. The target is a 512-dimensional vector obtained by spatially averaging each pool5 channel. We predict training-centered features, then rank the 50 training-centered test-image vectors by cosine. The gallery is fixed across methods. Ties are ranked pessimistically. We average scores within stimulus and subject and resample test identities while retaining all their blocks and participants. Chance R@1 and R@5 are $2\%$ and $10\%$. This experiment evaluates feature retrieval from measured fMRI. The image reconstructions in \cref{fig:natural} use simulated responses.
+
+\begin{table}[t]
+\centering
+\caption{Measured visual-fMRI retrieval. Results average 3 participants, 50 held-out images, and 24 single-block queries per image and participant. The R@1 and R@5 gallery contains 50 images.}
+\label{tab:recorded}
+\input{../output/recorded/results.tex}
+\end{table}
+
+\paragraph{Results.}
+Matched repeats achieve $11.75\%$ R@1 and $40.03\%$ R@5, while ridge achieves $11.81\%$ and $39.64\%$, respectively (\cref{tab:recorded}). The paired R@1 difference is $-0.06$ percentage points ($[-0.28,+0.17]$). The paired R@5 difference is $+0.39$ percentage points ($[+0.08,+0.72]$). Feature cosine rises by $0.00088$. These intervals condition on the three participants and the gallery, and the secondary comparisons are descriptive. The small positive cosine and R@5 changes do not imply improved exact identification at rank one.
+
+\section{Discussion and Limitations}
+\paragraph{What the penalty changes.}
+Cosine consistency rewards agreement of repeat conditions without an explicit term that separates different stimuli. The gap diagnostic shows one way those goals can diverge. Under this simulated mapping, the denoiser still depends on stimulus-matched input, as shown by the mismatch control. Across the tested weights, increasing repeat similarity alone does not improve held-out fidelity. The gain from test-time averaging further indicates that repeat information and regularization are distinct resources.
+
+\paragraph{Scope of the evidence.}
+Both simulations assume linear encoding and independent trial noise. Geometry metrics rely on the fixed shape renderer and background. The photograph simulator directly measures a projection of downsampled pixels, so its pixel correlation cannot be compared directly with measured-fMRI results. Its $20\times20$ output code limits fine detail. The disturbance sweeps scale the simulated noise terms together. The empirical evidence is limited to three participants, one acquisition dataset, an image-feature retrieval endpoint, and one trace-normalized weight. The 50-image test gallery is small and shared across participants. The bootstrap measures stimulus variability within that gallery. It does not quantify between-participant generalization or establish image-reconstruction quality on recorded responses. Larger independent cohorts and test conditions would be needed to assess those effects.
+
+\section{Conclusion}
+Matched differences estimate the simulated trial-noise shape, but that estimate does not determine the best decoding regularizer under test disturbance. The diffusion and photographic simulations show distinct trade-offs between agreement, pixel fidelity, and stimulus identity. Single-block visual-fMRI retrieval shows no clear top-1 gain at the tested weight. These findings motivate testing repeat consistency against downstream identification in addition to representation agreement.
+
+\appendix
+\section{Reproducibility Details}
+The data seed is 2026. Diffusion training seeds are 2027, 2028, and 2029. The nominal split is selected once with seed 2027. The DDIM and bootstrap seeds are 2028 and 2029. The original comparison uses the DDIM seed $2028+2i$ for stimulus ID $i$. The extension batches held-out IDs in ascending order with batches of up to 32 and uses the seed $2028+b$ for a batch beginning at index $b$. Batch inputs and sampled noise are paired across methods and disturbance levels. Ridge selects from $\alpha\in\{0.1,1,10,100\}$ after voxel standardization and uses an unpenalized intercept. Diffusion uses AdamW with weight decay $0.01$, gradient clipping at norm $1$, and three training responses per stimulus available for random two-trial sampling. The accompanying materials provide report assets, settings, and the per-image scores used to produce the tables.
+
+For the photographic simulation, the seed is 2026. The linear forward matrix has independent entries with standard deviation $1/\sqrt{1200}$. The low-rank disturbance is a projection of 32 Gaussian factors with scale $0.18$ and projection entries of standard deviation $1/\sqrt{32}$. Independent voxel noise has scale $0.10$. Ridge is selected from $\{10^{-4},10^{-3},10^{-2},10^{-1}\}$ with the loss normalized over training trials and the consistency term normalized over training repeat pairs. The fixed CLIP ViT-B/32 image tower uses the Xenova uint8 ONNX export. The stimuli manifest identifies every source photograph and its split. Paired photographic intervals resample test IDs 2,000 times from the fixed evaluated gallery.
+
+The covariance study uses forward draws with seeds 2026--2030 on one fixed split. The empirical validation split uses seed 2026 and the bootstrap uses seed 2027 with 2,000 resamples. Empirical ridge candidates are $\{10^{-3},10^{-2},10^{-1},1,10,100\}$ and all participants select 1 by first-block validation mean squared error. The source study's HDF5 rows are already preprocessed block responses. We do not average separate test blocks before retrieval. The original data are available through the Shen et al. Figshare release. Our archive provides retrieval scores and scripts.
+
+\section{NSD Reconstruction Protocol}
+The separate, unrun NSD image reconstruction code uses subject 01, sessions 01--40, the 1.8~mm \texttt{nsdgeneral} mask, and the released single-trial GLMdenoise ridge betas~\citep{allen2022massive,nsdmanual}. It reserves shared stimuli for testing and partitions non-shared stimuli with at least two repeats into up to 2,000 training and 400 validation images. It uses width $512$, 40 epochs, batch size 32, and learning rate $3\times10^{-4}$. The planned primary comparison is paired CLIP cosine across first trials of the shared stimuli, with PSNR, SSIM, and a mismatch control.
+
+\section{Controlled Shape Examples}
+The first panel shows the anchor mismatch comparison. The second contrasts the baseline's lowest and middle IoU ranks using the same first-trial inputs for all trained methods.
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{reconstructions.png}
+\caption{The six lowest-ID shape stimuli. The mismatch row uses the next stimulus's first response and retains the original generation seed.}
+\label{fig:examples}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{failures.png}
+\caption{Nominal noise. Left: the three lowest-IoU baseline examples. Right: three consecutive examples around the median rank. Selection uses the first unregularized diffusion model.}
+\label{fig:failures}
+\end{minipage}
+\end{figure*}
+
+{\small
+\bibliographystyle{ieeenat_fullname}
+\bibliography{references}
+}
+\end{document}

@@ -1,0 +1,67 @@
+{
+  "dataset": "simulated",
+  "test_count": 160,
+  "means": {
+    "baseline": {
+      "psnr_db": 24.552369162633134,
+      "ssim": 0.948582576977623,
+      "foreground_iou": 0.5664383018288894,
+      "parameter_mae": 0.1350069807143882
+    },
+    "repeat_consistent": {
+      "psnr_db": 24.436094834913842,
+      "ssim": 0.9481495261392745,
+      "foreground_iou": 0.5626835357050757,
+      "parameter_mae": 0.13476217321585865
+    },
+    "mismatched": {
+      "psnr_db": 18.21758567196415,
+      "ssim": 0.9015490463631686,
+      "foreground_iou": 0.0967059685406392,
+      "parameter_mae": 0.6649504236876964
+    }
+  },
+  "checkpoint_epochs": {
+    "baseline": 79,
+    "repeat_consistent": 79,
+    "mismatched": 79
+  },
+  "primary": {
+    "metric": "psnr_db",
+    "contrast": "repeat_consistent - baseline",
+    "mean_difference": -0.11627432771928412,
+    "paired_bootstrap_95_ci": [
+      -0.29999880317931565,
+      0.05096932236568597
+    ]
+  },
+  "secondary": {
+    "ssim": {
+      "metric": "ssim",
+      "contrast": "repeat_consistent - baseline",
+      "mean_difference": -0.0004330508383479759,
+      "paired_bootstrap_95_ci": [
+        -0.0012395570791746903,
+        0.00038949229612194144
+      ]
+    },
+    "foreground_iou": {
+      "metric": "foreground_iou",
+      "contrast": "repeat_consistent - baseline",
+      "mean_difference": -0.003754766123813591,
+      "paired_bootstrap_95_ci": [
+        -0.010776944552985798,
+        0.003470681921969213
+      ]
+    },
+    "parameter_mae": {
+      "metric": "parameter_mae",
+      "contrast": "repeat_consistent - baseline",
+      "mean_difference": -0.0002448074985295534,
+      "paired_bootstrap_95_ci": [
+        -0.0022894935496151447,
+        0.0017623280821135266
+      ]
+    }
+  }
+}

@@ -1,0 +1,379 @@
+{
+  "mapping_seeds": [
+    2026,
+    2027,
+    2028,
+    2029,
+    2030
+  ],
+  "test_count_per_mapping": 300,
+  "multipliers": [
+    0.5,
+    1.0,
+    2.0,
+    4.0
+  ],
+  "conditions": [
+    {
+      "method": "ridge",
+      "multiplier": 0.5,
+      "pixcorr": 0.8702780961990356,
+      "code_mse": 0.0033281335763761894,
+      "pixcorr_by_seed": [
+        0.8700975775718689,
+        0.8702765107154846,
+        0.8705143332481384,
+        0.8701984882354736,
+        0.8703035712242126
+      ]
+    },
+    {
+      "method": "isotropic",
+      "multiplier": 0.5,
+      "pixcorr": 0.8578146934509278,
+      "code_mse": 0.004337798050438669,
+      "pixcorr_by_seed": [
+        0.8576493263244629,
+        0.8575043678283691,
+        0.8582611083984375,
+        0.8577814698219299,
+        0.8578771948814392
+      ]
+    },
+    {
+      "method": "matched",
+      "multiplier": 0.5,
+      "pixcorr": 0.8671392440795899,
+      "code_mse": 0.0035663125890787817,
+      "pixcorr_by_seed": [
+        0.8669105768203735,
+        0.8670825362205505,
+        0.8674700856208801,
+        0.8671061396598816,
+        0.8671268820762634
+      ]
+    },
+    {
+      "method": "shuffled",
+      "multiplier": 0.5,
+      "pixcorr": 0.8686708092689515,
+      "code_mse": 0.004045285213823663,
+      "pixcorr_by_seed": [
+        0.8685042262077332,
+        0.8686293363571167,
+        0.8689048290252686,
+        0.8686144948005676,
+        0.868701159954071
+      ]
+    },
+    {
+      "method": "oracle",
+      "multiplier": 0.5,
+      "pixcorr": 0.867276406288147,
+      "code_mse": 0.003535048722639045,
+      "pixcorr_by_seed": [
+        0.8670409321784973,
+        0.8671847581863403,
+        0.8676173686981201,
+        0.8672814965248108,
+        0.8672574758529663
+      ]
+    },
+    {
+      "method": "ridge",
+      "multiplier": 1.0,
+      "pixcorr": 0.8606695055961608,
+      "code_mse": 0.004226839061994744,
+      "pixcorr_by_seed": [
+        0.8604598045349121,
+        0.8606499433517456,
+        0.8608903884887695,
+        0.86053866147995,
+        0.8608087301254272
+      ]
+    },
+    {
+      "method": "isotropic",
+      "multiplier": 1.0,
+      "pixcorr": 0.8523753166198731,
+      "code_mse": 0.0047852656273116,
+      "pixcorr_by_seed": [
+        0.8521843552589417,
+        0.852130115032196,
+        0.8527650833129883,
+        0.8522980809211731,
+        0.8524989485740662
+      ]
+    },
+    {
+      "method": "matched",
+      "multiplier": 1.0,
+      "pixcorr": 0.8587740659713745,
+      "code_mse": 0.004323165031646781,
+      "pixcorr_by_seed": [
+        0.8585341572761536,
+        0.8587309718132019,
+        0.85906982421875,
+        0.8586918115615845,
+        0.8588435649871826
+      ]
+    },
+    {
+      "method": "shuffled",
+      "multiplier": 1.0,
+      "pixcorr": 0.8585054159164429,
+      "code_mse": 0.004865517569839497,
+      "pixcorr_by_seed": [
+        0.8583195805549622,
+        0.8584758639335632,
+        0.8587068915367126,
+        0.8584007024765015,
+        0.8586240410804749
+      ]
+    },
+    {
+      "method": "oracle",
+      "multiplier": 1.0,
+      "pixcorr": 0.8599626541137695,
+      "code_mse": 0.004185755726797699,
+      "pixcorr_by_seed": [
+        0.8597223162651062,
+        0.8598803877830505,
+        0.860245943069458,
+        0.8599178194999695,
+        0.8600468039512634
+      ]
+    },
+    {
+      "method": "ridge",
+      "multiplier": 2.0,
+      "pixcorr": 0.8264930367469787,
+      "code_mse": 0.007744551949323578,
+      "pixcorr_by_seed": [
+        0.8262872099876404,
+        0.8265053629875183,
+        0.8264306783676147,
+        0.8262022137641907,
+        0.8270397186279297
+      ]
+    },
+    {
+      "method": "isotropic",
+      "multiplier": 2.0,
+      "pixcorr": 0.8321261048316956,
+      "code_mse": 0.006554039700394976,
+      "pixcorr_by_seed": [
+        0.8319668173789978,
+        0.8320749998092651,
+        0.8321574926376343,
+        0.8319113850593567,
+        0.8325198292732239
+      ]
+    },
+    {
+      "method": "matched",
+      "multiplier": 2.0,
+      "pixcorr": 0.8286239385604859,
+      "code_mse": 0.007295708604595959,
+      "pixcorr_by_seed": [
+        0.8284389972686768,
+        0.82867431640625,
+        0.8285831809043884,
+        0.8283911347389221,
+        0.8290320634841919
+      ]
+    },
+    {
+      "method": "shuffled",
+      "multiplier": 2.0,
+      "pixcorr": 0.8226490497589112,
+      "code_mse": 0.00809907022512052,
+      "pixcorr_by_seed": [
+        0.8225588202476501,
+        0.8227325677871704,
+        0.8225441575050354,
+        0.8223230242729187,
+        0.823086678981781
+      ]
+    },
+    {
+      "method": "oracle",
+      "multiplier": 2.0,
+      "pixcorr": 0.8333058834075928,
+      "code_mse": 0.006747936314925494,
+      "pixcorr_by_seed": [
+        0.833182156085968,
+        0.8333180546760559,
+        0.8332006931304932,
+        0.8330888152122498,
+        0.833739697933197
+      ]
+    },
+    {
+      "method": "ridge",
+      "multiplier": 4.0,
+      "pixcorr": 0.7281996607780457,
+      "code_mse": 0.02083952934502133,
+      "pixcorr_by_seed": [
+        0.7279230952262878,
+        0.7284793853759766,
+        0.7273672819137573,
+        0.7274882197380066,
+        0.7297403216362
+      ]
+    },
+    {
+      "method": "isotropic",
+      "multiplier": 4.0,
+      "pixcorr": 0.7674705624580384,
+      "code_mse": 0.013371268314923435,
+      "pixcorr_by_seed": [
+        0.7675031423568726,
+        0.7678140997886658,
+        0.7664859890937805,
+        0.7668219804763794,
+        0.7687276005744934
+      ]
+    },
+    {
+      "method": "matched",
+      "multiplier": 4.0,
+      "pixcorr": 0.739403772354126,
+      "code_mse": 0.018484460643772568,
+      "pixcorr_by_seed": [
+        0.7392898797988892,
+        0.7397434711456299,
+        0.7384214997291565,
+        0.7388709187507629,
+        0.7406930923461914
+      ]
+    },
+    {
+      "method": "shuffled",
+      "multiplier": 4.0,
+      "pixcorr": 0.7215287208557128,
+      "code_mse": 0.02029551947928219,
+      "pixcorr_by_seed": [
+        0.7217558026313782,
+        0.722058117389679,
+        0.720700204372406,
+        0.7205597162246704,
+        0.7225697636604309
+      ]
+    },
+    {
+      "method": "oracle",
+      "multiplier": 4.0,
+      "pixcorr": 0.7522954821586609,
+      "code_mse": 0.01646279034726788,
+      "pixcorr_by_seed": [
+        0.7525272369384766,
+        0.7526195049285889,
+        0.7511245608329773,
+        0.7515397071838379,
+        0.7536664009094238
+      ]
+    }
+  ],
+  "shape_diagnostics": [
+    {
+      "mapping_seed": 2026,
+      "method": "isotropic",
+      "relative_covariance_error": 0.9659331728981607
+    },
+    {
+      "mapping_seed": 2026,
+      "method": "matched",
+      "relative_covariance_error": 0.17758033294286032
+    },
+    {
+      "mapping_seed": 2026,
+      "method": "shuffled",
+      "relative_covariance_error": 1.8307761337183794
+    },
+    {
+      "mapping_seed": 2027,
+      "method": "isotropic",
+      "relative_covariance_error": 0.9665700950648969
+    },
+    {
+      "mapping_seed": 2027,
+      "method": "matched",
+      "relative_covariance_error": 0.1732395206691289
+    },
+    {
+      "mapping_seed": 2027,
+      "method": "shuffled",
+      "relative_covariance_error": 1.9114722383713623
+    },
+    {
+      "mapping_seed": 2028,
+      "method": "isotropic",
+      "relative_covariance_error": 0.9664775249772083
+    },
+    {
+      "mapping_seed": 2028,
+      "method": "matched",
+      "relative_covariance_error": 0.1681728332883424
+    },
+    {
+      "mapping_seed": 2028,
+      "method": "shuffled",
+      "relative_covariance_error": 1.8351852003188172
+    },
+    {
+      "mapping_seed": 2029,
+      "method": "isotropic",
+      "relative_covariance_error": 0.9664635799055359
+    },
+    {
+      "mapping_seed": 2029,
+      "method": "matched",
+      "relative_covariance_error": 0.16814264943961157
+    },
+    {
+      "mapping_seed": 2029,
+      "method": "shuffled",
+      "relative_covariance_error": 1.9031277881133986
+    },
+    {
+      "mapping_seed": 2030,
+      "method": "isotropic",
+      "relative_covariance_error": 0.9658650979266793
+    },
+    {
+      "mapping_seed": 2030,
+      "method": "matched",
+      "relative_covariance_error": 0.16378585698458484
+    },
+    {
+      "mapping_seed": 2030,
+      "method": "shuffled",
+      "relative_covariance_error": 1.8594759991951257
+    }
+  ],
+  "settings": [
+    {
+      "mapping_seed": 2026,
+      "ridge_alpha": 0.01
+    },
+    {
+      "mapping_seed": 2027,
+      "ridge_alpha": 0.01
+    },
+    {
+      "mapping_seed": 2028,
+      "ridge_alpha": 0.01
+    },
+    {
+      "mapping_seed": 2029,
+      "ridge_alpha": 0.01
+    },
+    {
+      "mapping_seed": 2030,
+      "ridge_alpha": 0.01
+    }
+  ],
+  "penalty_strength": 0.1,
+  "penalty_trace": 768
+}

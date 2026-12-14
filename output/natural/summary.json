@@ -1,0 +1,82 @@
+{
+  "source": "Imagenette v2 (160 px)",
+  "response_source": "simulated",
+  "test_count": 300,
+  "train_count": 900,
+  "validation_count": 100,
+  "seed": 2026,
+  "ridge_alpha": 0.01,
+  "consistency_weight": 0.1,
+  "clip_model": "OpenAI CLIP ViT-B/32, Xenova uint8 vision ONNX",
+  "onnxruntime_version": "1.32.0",
+  "means": {
+    "baseline": {
+      "pixcorr": 0.8609286709626516,
+      "ssim": 0.5032697863141395,
+      "clip_cosine": 0.5747941676569938,
+      "clip_2way": 0.7536677814938687,
+      "recall1": 0.023333333333333334,
+      "recall5": 0.06
+    },
+    "repeat_consistent": {
+      "pixcorr": 0.8603817556301753,
+      "ssim": 0.5032764835156404,
+      "clip_cosine": 0.5747292712497485,
+      "clip_2way": 0.7488071348940913,
+      "recall1": 0.02,
+      "recall5": 0.056666666666666664
+    },
+    "mismatched": {
+      "pixcorr": 0.056956426439185935,
+      "ssim": 0.3029527154918703,
+      "clip_cosine": 0.5594664901904712,
+      "clip_2way": 0.6156298773690079,
+      "recall1": 0.006666666666666667,
+      "recall5": 0.03666666666666667
+    }
+  },
+  "paired": {
+    "pixcorr": {
+      "mean_difference": -0.000546915332476298,
+      "bootstrap_95_ci": [
+        -0.0006149195084969203,
+        -0.00047842819988727577
+      ]
+    },
+    "ssim": {
+      "mean_difference": 6.69720150094727e-06,
+      "bootstrap_95_ci": [
+        -9.973853086589738e-05,
+        0.00011907244243268406
+      ]
+    },
+    "clip_cosine": {
+      "mean_difference": -6.489640724518316e-05,
+      "bootstrap_95_ci": [
+        -0.0015089136309761855,
+        0.0013457186122416594
+      ]
+    },
+    "clip_2way": {
+      "mean_difference": -0.004860646599777036,
+      "bootstrap_95_ci": [
+        -0.019744147157190636,
+        0.01078372352285394
+      ]
+    },
+    "recall1": {
+      "mean_difference": -0.0033333333333333335,
+      "bootstrap_95_ci": [
+        -0.01,
+        0.0
+      ]
+    },
+    "recall5": {
+      "mean_difference": -0.0033333333333333335,
+      "bootstrap_95_ci": [
+        -0.016666666666666666,
+        0.006666666666666667
+      ]
+    }
+  }
+}

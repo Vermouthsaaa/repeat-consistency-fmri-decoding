@@ -1,0 +1,32 @@
+{
+  "dataset": "simulated",
+  "data_seed": 2026,
+  "training_seed": 2027,
+  "generation_seed": 2028,
+  "bootstrap_seed": 2029,
+  "train_count": 960,
+  "validation_count": 160,
+  "test_count": 160,
+  "repeats": 3,
+  "voxel_count": 96,
+  "feature_names": [
+    "center_x",
+    "center_y",
+    "angle",
+    "length",
+    "width",
+    "red",
+    "green",
+    "blue"
+  ],
+  "nuisance_sd": 0.38,
+  "voxel_noise_sd": 0.2,
+  "epochs": 80,
+  "hidden": 128,
+  "batch_size": 64,
+  "learning_rate": 0.001,
+  "consistency_weight": 0.1,
+  "prior_steps": 50,
+  "torch_version": "2.8.0",
+  "numpy_version": "2.5.5"
+}
